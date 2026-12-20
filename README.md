@@ -153,7 +153,7 @@ Set these variables in Render **Environment** or the local `.env`:
 | `IG_ACCESS_TOKEN` | System user access token from the Unified Login setup, authorized for the professional account. |
 | `IG_ACCOUNT_ID` | Numeric ID of the connected professional account. The configuration ID and Meta app ID are separate. |
 | `IG_VERIFY_TOKEN` | A secret you choose for the Instagram webhook verification form. |
-| `IG_ALLOWED_SENDERS` | Comma-separated Instagram-scoped sender IDs (IGSIDs). A blank list lets Meta verify the callback while keeping replies disabled. |
+| `IG_ALLOWED_SENDERS` | Optional comma-separated Instagram-scoped sender IDs (IGSIDs). When empty or unset, any sender whose text DM Meta delivers can receive a reply. |
 | `IG_GRAPH_VERSION` | Optional Graph API version including `v`. Defaults to `WA_GRAPH_VERSION`. |
 
 Instagram also uses `META_APP_SECRET` from the same Meta app. Keep the
@@ -163,13 +163,12 @@ Instagram callback is disabled.
 1. Deploy the code and configure the Instagram callback as
    `https://YOUR-PUBLIC-HOST/webhook/instagram`. Enter `IG_VERIFY_TOKEN`
    and enable the `messages` subscription for the professional account.
-2. Send a DM from the test sender account. For the allowlist use the incoming
-   event's `sender.id` (IGSID). You can also inspect the conversation
-   participants through the Instagram Conversations API and use the other
-   participant's ID. Keep the sender ID separate from `IG_ACCOUNT_ID`.
-3. Set `IG_ALLOWED_SENDERS` and redeploy. Send a new text DM and check
-   that the translated reply arrives in the same conversation. Instagram
-   replies use the existing Arabic–English translation rules and text prefixes.
+2. Send a new text DM from another account and check that the translated
+   reply arrives in the same conversation. Instagram replies use the existing
+   Arabic-to-English and English-to-Arabic translation rules and text prefixes.
+3. To restrict replies to particular accounts, set `IG_ALLOWED_SENDERS`
+   using each sender's `sender.id` from incoming Meta events or their
+   participant ID from the Instagram Conversations API, then redeploy.
 
 Long replies are split into messages of up to 1,000 UTF-8 bytes and sent in
 order. Duplicate deliveries are suppressed in each running process for up to

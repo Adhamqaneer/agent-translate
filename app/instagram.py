@@ -94,7 +94,8 @@ async def receive_webhook(request: Request, tasks: BackgroundTasks) -> dict[str,
                 continue
             sender_id = sender.get("id")
             if (
-                not isinstance(sender_id, str) or sender_id not in ALLOWED_SENDERS
+                not isinstance(sender_id, str) or not re.fullmatch(r"[1-9][0-9]*", sender_id)
+                or (ALLOWED_SENDERS and sender_id not in ALLOWED_SENDERS)
                 or sender_id == ACCOUNT_ID or recipient.get("id") != ACCOUNT_ID
                 or message.get("is_echo") or message.get("is_self") or message.get("is_deleted")
             ):
