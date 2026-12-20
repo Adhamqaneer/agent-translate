@@ -23,7 +23,7 @@ language. Such prefixes inside attachments remain source content.
 ```text
 app/
   whatsapp.py           # FastAPI routes, Meta media, routing, and replies
-  instagram.py          # Unified Login webhook and text replies
+  instagram.py          # Unified Login webhook, voice input and text replies
   translator.py         # Translation instructions, text translation, and CLI
   stt.py                # Audio transcription
   tts.py                # Speech generation and OGG/Opus encoding
@@ -141,7 +141,7 @@ logs. Git applies `.gitignore`; manual archives require these exclusions too.
 
 ## Instagram Direct Messages
 
-The same FastAPI service can translate text DMs for one professional account
+The same FastAPI service can translate text and voice DMs for one professional account
 using Meta's **Instagram API with Unified Login**. Enable the Instagram use
 case and grant `instagram_basic` and `instagram_manage_messages`.
 The WhatsApp environment variables and start command still apply.
@@ -172,8 +172,8 @@ Instagram callback is disabled.
 
 Long replies are split into messages of up to 1,000 UTF-8 bytes and sent in
 order. Duplicate deliveries are suppressed in each running process for up to
-24 hours and up to 4,096 recent message IDs. Photos, voice notes, and files
-are supported on WhatsApp.
+24 hours and up to 4,096 recent message IDs. Instagram voice notes up to 16 MiB are transcribed and translated into text replies.
+WhatsApp also supports spoken replies, photos and files.
 
 [Meta Unified Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login) ·
 [Instagram Webhooks](https://developers.facebook.com/documentation/instagram-platform/webhooks)
