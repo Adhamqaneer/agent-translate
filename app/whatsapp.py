@@ -14,6 +14,7 @@ from .attachments import (
     MAX_ATTACHMENT_BYTES, MAX_IMAGE_BYTES, translate_attachment,
 )
 from .attachment_types import IMAGE_MIME_TYPES, SUPPORTED_MIME_TYPES, is_text_type, resolve_mime_type
+from .instagram import router as instagram_router
 from .retry_http import SAFE_CONNECTION_ERRORS, post_with_retry, response_error
 from .stt import transcribe_audio
 from .tts import synthesize_speech
@@ -29,6 +30,7 @@ def _load_allowed_senders() -> frozenset[str]:
 
 
 app = FastAPI()
+app.include_router(instagram_router)
 logger = logging.getLogger("uvicorn.error.whatsapp")
 
 PHONE_ID = os.environ["WA_PHONE_NUMBER_ID"].strip()

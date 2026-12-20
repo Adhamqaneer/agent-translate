@@ -23,6 +23,7 @@ language. Such prefixes inside attachments remain source content.
 ```text
 app/
   whatsapp.py           # FastAPI routes, Meta media, routing, and replies
+  instagram.py          # Unified Login webhook and text replies
   translator.py         # Translation instructions, text translation, and CLI
   stt.py                # Audio transcription
   tts.py                # Speech generation and OGG/Opus encoding
@@ -138,6 +139,47 @@ publishes Git pushes; confirm the latest deployment becomes live before testing.
 Upload source and `requirements.txt`, excluding `.env`, `.venv`, caches, and
 logs. Git applies `.gitignore`; manual archives require these exclusions too.
 
+## Instagram Direct Messages
+
+The same FastAPI service can translate text DMs for one professional account
+using Meta's **Instagram API with Unified Login**. Enable the Instagram use
+case and grant `instagram_basic` and `instagram_manage_messages`.
+The WhatsApp environment variables and start command still apply.
+
+Set these variables in Render **Environment** or the local `.env`:
+
+| Variable | Purpose |
+| --- | --- |
+| `IG_ACCESS_TOKEN` | System user access token from the Unified Login setup, authorized for the professional account. |
+| `IG_ACCOUNT_ID` | Numeric ID of the connected professional account. The configuration ID and Meta app ID are separate. |
+| `IG_VERIFY_TOKEN` | A secret you choose for the Instagram webhook verification form. |
+| `IG_ALLOWED_SENDERS` | Comma-separated Instagram-scoped sender IDs (IGSIDs). A blank list lets Meta verify the callback while keeping replies disabled. |
+| `IG_GRAPH_VERSION` | Optional Graph API version including `v`. Defaults to `WA_GRAPH_VERSION`. |
+
+Instagram also uses `META_APP_SECRET` from the same Meta app. Keep the
+tokens and app secret out of Git. With the Instagram variables unset, the
+Instagram callback is disabled.
+
+1. Deploy the code and configure the Instagram callback as
+   `https://YOUR-PUBLIC-HOST/webhook/instagram`. Enter `IG_VERIFY_TOKEN`
+   and enable the `messages` subscription for the professional account.
+2. Send a DM from the test sender account. For the allowlist use the incoming
+   event's `sender.id` (IGSID). You can also inspect the conversation
+   participants through the Instagram Conversations API and use the other
+   participant's ID. Keep the sender ID separate from `IG_ACCOUNT_ID`.
+3. Set `IG_ALLOWED_SENDERS` and redeploy. Send a new text DM and check
+   that the translated reply arrives in the same conversation. Instagram
+   replies use the existing Arabic–English translation rules and text prefixes.
+
+Long replies are split into messages of up to 1,000 UTF-8 bytes and sent in
+order. Duplicate deliveries are suppressed in each running process for up to
+24 hours and up to 4,096 recent message IDs. Photos, voice notes, and files
+are supported on WhatsApp.
+
+[Meta Unified Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login) ·
+[Instagram Webhooks](https://developers.facebook.com/documentation/instagram-platform/webhooks)
+
+
 ## Supported attachments
 
 | Category | Formats |
@@ -234,7 +276,7 @@ credentials. API requests are mocked. Real fixtures check XLSX/ODS/RTF reading
 and bundled ffmpeg encoding; other tests cover routing, signature/allowlist
 checks, retry limits, malformed responses, privacy, ordering, and resource bounds.
 
-There is no database, persistent task queue, webhook deduplication, or resume
+There is no database, persistent task queue, persistent webhook deduplication, or resume
 queue. Restarts can interrupt tasks and repeated webhook events can be processed
 again. Logs avoid message content/credentials; normal text errors retain redacted
 Meta diagnostics, while attachment and voice errors use status/type information.

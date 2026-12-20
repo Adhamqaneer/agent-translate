@@ -41,7 +41,7 @@ def _retryable_response(response: httpx.Response, service: str) -> bool:
     # after an ambiguous send, a second POST could deliver the reply twice.
     return (
         response.status_code == 429
-        or error.get("code") in (130429, 131016, 131056)
+        or (service == "whatsapp" and error.get("code") in (130429, 131016, 131056))
         or error.get("is_transient") is True
     )
 
@@ -85,10 +85,10 @@ async def post_with_retry(
     client: httpx.AsyncClient,
     url: str,
     *,
-    service: Literal["gemini", "whatsapp"],
+    service: Literal["gemini", "whatsapp", "instagram"],
     **kwargs,
 ) -> httpx.Response:
-    if service not in {"gemini", "whatsapp"}:
+    if service not in {"gemini", "whatsapp", "instagram"}:
         raise ValueError("Unknown HTTP retry service")
     errors = GEMINI_CONNECTION_ERRORS if service == "gemini" else SAFE_CONNECTION_ERRORS
     for attempt in range(1, MAX_ATTEMPTS + 1):
